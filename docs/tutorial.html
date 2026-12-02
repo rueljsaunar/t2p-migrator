@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T2P Migrator — User Guide</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1b1f24; --muted:#5b6672; --line:#e3e8ee;
+    --card:#f7f9fb; --accent:#2f6df6; --accent-soft:#e8f0ff;
+    --code-bg:#f3f5f8; --code-fg:#16324f; --kbd:#eef1f5;
+    --warn-bg:#fff6e6; --warn-line:#e7b858; --ok-bg:#e9f8ef; --ok-line:#56b880;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#14171a; --fg:#e7ebf0; --muted:#9aa6b2; --line:#2a2f36;
+      --card:#1c2024; --accent:#6ea0ff; --accent-soft:#1d2a44;
+      --code-bg:#1a1e22; --code-fg:#cfe3ff; --kbd:#262b31;
+      --warn-bg:#2c2616; --warn-line:#9c7a2d; --ok-bg:#16271d; --ok-line:#3c7a57;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14171a; --fg:#e7ebf0; --muted:#9aa6b2; --line:#2a2f36;
+    --card:#1c2024; --accent:#6ea0ff; --accent-soft:#1d2a44;
+    --code-bg:#1a1e22; --code-fg:#cfe3ff; --kbd:#262b31;
+    --warn-bg:#2c2616; --warn-line:#9c7a2d; --ok-bg:#16271d; --ok-line:#3c7a57;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0;max-width:1180px;margin:0 auto}
+  /* sidebar */
+  nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;
+    border-right:1px solid var(--line);padding:24px 18px 48px}
+  nav.toc h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+  nav.toc a{display:block;color:var(--fg);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:.9rem}
+  nav.toc a:hover{background:var(--accent-soft)}
+  nav.toc a.sub{padding-left:20px;color:var(--muted);font-size:.85rem}
+  nav .brand{font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  nav .brand .dot{width:12px;height:12px;border-radius:3px;background:var(--accent)}
+  nav .tag{color:var(--muted);font-size:.8rem}
+  /* content */
+  main{padding:40px 44px 120px;min-width:0}
+  h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+  .lede{color:var(--muted);font-size:1.08rem;margin:0 0 28px}
+  h2{font-size:1.5rem;margin:48px 0 14px;padding-top:12px;border-top:1px solid var(--line)}
+  h3{font-size:1.15rem;margin:30px 0 10px}
+  h4{font-size:1rem;margin:20px 0 8px}
+  p{margin:12px 0}
+  a{color:var(--accent)}
+  code{font-family:var(--mono);background:var(--code-bg);color:var(--code-fg);
+    padding:.12em .36em;border-radius:5px;font-size:.88em}
+  pre{background:var(--code-bg);color:var(--code-fg);padding:16px 18px;border-radius:10px;
+    overflow:auto;border:1px solid var(--line);font-size:.86rem;line-height:1.55}
+  pre code{background:none;padding:0;color:inherit}
+  .muted{color:var(--muted)}
+  ul,ol{padding-left:22px}
+  li{margin:5px 0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.92rem}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--card);font-weight:600}
+  td code,th code{white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:18px 0}
+  .note{background:var(--warn-bg);border-left:4px solid var(--warn-line);border-radius:8px;padding:12px 16px;margin:16px 0}
+  .ok{background:var(--ok-bg);border-left:4px solid var(--ok-line);border-radius:8px;padding:12px 16px;margin:16px 0}
+  .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;
+    padding:2px 10px;font-size:.78rem;font-weight:600;margin-right:6px}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps>li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid var(--line)}
+  .steps>li::before{content:counter(s);position:absolute;left:0;top:12px;width:30px;height:30px;
+    background:var(--accent);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+  .steps>li:last-child{border-bottom:none}
+  kbd{font-family:var(--mono);background:var(--kbd);border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:5px;padding:1px 6px;font-size:.82em}
+  .req{color:#c7392f;font-weight:700}
+  @media (prefers-color-scheme:dark){.req{color:#ff8f86}}
+  :root[data-theme="dark"] .req{color:#ff8f86}
+  .toggle{position:fixed;top:14px;right:16px;z-index:10;background:var(--card);border:1px solid var(--line);
+    color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.82rem;font-family:var(--sans)}
+  .anchor{color:var(--muted);text-decoration:none;font-weight:400;opacity:0;margin-left:8px;font-size:.8em}
+  h2:hover .anchor,h3:hover .anchor{opacity:1}
+  footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);margin-top:48px;padding-top:18px}
+  @media (max-width:860px){
+    .wrap{grid-template-columns:1fr}
+    nav.toc{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+    main{padding:24px 16px 80px}
+  }
+</style>
+</head>
+<body>
+<button class="toggle" id="themeBtn" title="Toggle light/dark">◑ Theme</button>
+<div class="wrap">
+
+<nav class="toc">
+  <div class="brand"><span class="dot"></span>T2P Migrator</div>
+  <div class="tag">User &amp; scripting guide</div>
+
+  <h2>Start here</h2>
+  <a href="#overview">Overview</a>
+  <a href="#install">Install &amp; run</a>
+  <a href="#two-ways">Two ways to use it</a>
+
+  <h2>Part A · Desktop app</h2>
+  <a href="#ui">The guided wizard</a>
+  <a href="#ui-1" class="sub">1 · Source</a>
+  <a href="#ui-2" class="sub">2 · Scope</a>
+  <a href="#ui-3" class="sub">3 · Check</a>
+  <a href="#ui-4" class="sub">4 · Protect</a>
+  <a href="#ui-5" class="sub">5 · Generate</a>
+  <a href="#ui-6" class="sub">6 · Results</a>
+
+  <h2>Part B · Scripts</h2>
+  <a href="#cli">The manual pipeline</a>
+  <a href="#exporter" class="sub">ToscaIRExporter.exe</a>
+  <a href="#inspect" class="sub">inspect_export.py</a>
+  <a href="#repair" class="sub">repair_ir.py</a>
+  <a href="#validate" class="sub">validate_ir.py</a>
+  <a href="#scrub" class="sub">scrub_pii.py</a>
+  <a href="#merge" class="sub">merge_datasheets.py</a>
+  <a href="#generate" class="sub">generate_framework.py</a>
+  <a href="#diagnose" class="sub">diagnose_steps.py</a>
+
+  <h2>Finishing</h2>
+  <a href="#end-to-end">End-to-end example</a>
+  <a href="#run-project">Run the generated project</a>
+  <a href="#troubleshoot">Troubleshooting</a>
+</nav>
+
+<main>
+  <h1>T2P Migrator — User &amp; Scripting Guide</h1>
+  <p class="lede">How to convert a Tricentis Tosca test suite into a Playwright + Python (pytest)
+  project — using the desktop wizard, or by driving each conversion script yourself.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="overview">Overview <a class="anchor" href="#overview">#</a></h2>
+  <p>T2P Migrator turns Tosca test automation into a runnable Playwright + pytest project. The work
+  happens in one direction, through a fixed pipeline:</p>
+  <pre><code>Tosca workspace
+   │  (export)
+   ▼
+tosca_ir.json          ← a neutral "Intermediate Representation" (IR) of your tests
+   │  repair → validate → protect
+   ▼
+generate_framework.py
+   ▼
+Playwright + pytest project   ← page objects, data-driven tests, migration report</code></pre>
+  <p>The <strong>desktop app</strong> walks you through that pipeline with six screens. The
+  <strong>command-line scripts</strong> are the same pipeline, step by step, for automation, CI, or
+  cases the app does not cover (unknown export formats, Excel data sheets, step-level debugging).</p>
+  <div class="ok"><strong>Privacy by design.</strong> Every script prints <em>structure and counts only</em>,
+  never test-data values. Personal data is replaced with synthetic values before the IR is read into any
+  LLM context or committed. Original exports stay in your local work folder; only the generated project is
+  meant for version control.</div>
+
+  <!-- ===================================================================== -->
+  <h2 id="install">Install &amp; run <a class="anchor" href="#install">#</a></h2>
+  <h3>Run the app from source</h3>
+  <pre><code>py -3 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python app.py</code></pre>
+  <p>Self-test the installation without opening a window (runs the bundled sample through the whole
+  conversion and prints <code>OK</code>):</p>
+  <pre><code>.\.venv\Scripts\python app.py --selftest</code></pre>
+
+  <h3>Build the standalone Windows program</h3>
+  <pre><code>.\build.ps1</code></pre>
+  <p>Produces <code>dist\T2P Migrator\T2P Migrator.exe</code> — a folder you can zip and hand to
+  colleagues who have no Python. When the .NET SDK and Tosca Commander are present, the build also
+  compiles the Tosca exporter into <code>dist\T2P Migrator\exporter</code>.</p>
+
+  <h3>What each machine needs</h3>
+  <table>
+    <tr><th>Task</th><th>Requirements</th></tr>
+    <tr><td>Convert an already-exported <code>tosca_ir.json</code></td><td>Just the app (or Python 3.10+ for the scripts)</td></tr>
+    <tr><td>Export from a live Tosca workspace</td><td>Windows, Tosca Commander (licensed for TCAPI), .NET SDK 6+ to build the exporter once</td></tr>
+    <tr><td>“Install and check” the generated project</td><td>Python 3.10+ and internet access (for <code>pip install</code>)</td></tr>
+  </table>
+
+  <!-- ===================================================================== -->
+  <h2 id="two-ways">Two ways to use it <a class="anchor" href="#two-ways">#</a></h2>
+  <table>
+    <tr><th>&nbsp;</th><th>Desktop app (Part A)</th><th>Scripts (Part B)</th></tr>
+    <tr><td><strong>Best for</strong></td><td>One-off migrations, reviewing results visually</td><td>Automation, CI, Excel data sheets, odd export formats, debugging</td></tr>
+    <tr><td><strong>Who runs it</strong></td><td>Anyone — no command line</td><td>Engineers comfortable with a terminal</td></tr>
+    <tr><td><strong>Covers</strong></td><td>Export → Scope → Check → Protect → Generate → Results</td><td>The same, plus inspect/merge/diagnose helpers</td></tr>
+  </table>
+  <p>Under the hood the app simply calls the scripts in order. The table below maps one to the other.</p>
+  <table>
+    <tr><th>App screen</th><th>Script(s) it runs</th></tr>
+    <tr><td>1 · Source (Export)</td><td><code>ToscaIRExporter.exe</code></td></tr>
+    <tr><td>2 · Scope</td><td><em>in-app filtering</em> (becomes <code>repair_ir.py</code> exclude options)</td></tr>
+    <tr><td>3 · Check</td><td><code>repair_ir.py</code> → <code>validate_ir.py</code></td></tr>
+    <tr><td>4 · Protect</td><td><code>scrub_pii.py</code></td></tr>
+    <tr><td>5 · Generate</td><td><code>generate_framework.py</code></td></tr>
+    <tr><td>6 · Results</td><td><code>pytest</code> in the generated project</td></tr>
+  </table>
+
+  <!-- ===================================================================== -->
+  <h2 id="ui">Part A · The guided wizard <a class="anchor" href="#ui">#</a></h2>
+  <p>Launch the app and you move left-to-right through six steps. The app never displays test-data
+  values, and keeps all working files in <code>Documents\T2P Migrator\&lt;project&gt;\</code>.</p>
+
+  <h3 id="ui-1">Step 1 · Source <a class="anchor" href="#ui-1">#</a></h3>
+  <p>Choose where your tests come from. Two options:</p>
+  <ul>
+    <li><strong>Export a Tosca workspace</strong> (Windows + Tosca Commander). Fill the export form —
+      workspace <code>.tws</code> path, user, password, and an optional root folder to limit scope. If the
+      exporter has not been built yet, use <strong>Build exporter</strong> (needs the .NET SDK once).</li>
+    <li><strong>Open an exported file</strong> — point at an existing <code>tosca_ir.json</code> and skip
+      straight to scoping. This is the path to use on a machine without Tosca.</li>
+  </ul>
+  <div class="note">The app’s export form passes the same arguments as <a href="#exporter">ToscaIRExporter.exe</a>.
+  If you prefer, run the exporter yourself and open the resulting file here.</div>
+
+  <h3 id="ui-2">Step 2 · Scope <a class="anchor" href="#ui-2">#</a></h3>
+  <p>Tick the folders to convert. Non-web folders (SAP, desktop, mainframe) and Tosca’s bundled example
+  projects start <em>unticked</em>, because they can’t be converted to Playwright. Everything you leave
+  unticked is dropped from this migration.</p>
+
+  <h3 id="ui-3">Step 3 · Check <a class="anchor" href="#ui-3">#</a></h3>
+  <p>The app repairs mechanical export defects automatically (abbreviated action modes, steps missing a
+  module link, stray TCD templates) and then validates the result. You get three kinds of outcome:</p>
+  <ul>
+    <li><strong>Repairs</strong> — fixes applied for you, with counts.</li>
+    <li><strong>Decisions</strong> — anything that can’t be auto-fixed asks you to <em>keep it as a manual
+      test</em> or <em>leave it out</em>.</li>
+    <li><strong>Technologies</strong> — a breakdown of the module technologies found, so you can confirm the
+      suite is web-based.</li>
+  </ul>
+  <p>Two toggles here map directly to script flags: dropping unusable templates
+  (<code>--drop-templates</code>) and pruning unreferenced modules (<code>--prune-modules</code>).</p>
+
+  <h3 id="ui-4">Step 4 · Protect <a class="anchor" href="#ui-4">#</a></h3>
+  <p>Personal data (names, emails, phone numbers, card/IBAN/SSN, etc.) is replaced with deterministic
+  synthetic values, and passwords/secrets are lifted out of the tests into environment variables. The
+  screen shows <em>which fields and how many</em>, never the values.</p>
+  <ul>
+    <li>Add columns the detector missed with the equivalent of <code>--extra-columns</code>.</li>
+    <li>Keep columns that look personal but aren’t (e.g. <code>Country</code>) with <code>--keep-columns</code>.</li>
+  </ul>
+  <p>Each secret becomes an env var named <code>TOSCA_CP_&lt;NAME&gt;</code>, which you supply at runtime or
+  in the project’s git-ignored <code>config/local.json</code>.</p>
+
+  <h3 id="ui-5">Step 5 · Generate <a class="anchor" href="#ui-5">#</a></h3>
+  <p>Creates the pytest project: tests, page objects, reusable flows, test data, settings and a migration
+  report. Pick an output folder. If it already holds a project this app generated, tick
+  <strong>Replace the earlier project</strong> to overwrite it (this deletes and recreates the folder — the
+  app only ever replaces a folder holding one of its own generated projects).</p>
+
+  <h3 id="ui-6">Step 6 · Results <a class="anchor" href="#ui-6">#</a></h3>
+  <p>Review the outcome: test counts, locator reliability (high/medium/low/none), per-test review work, and
+  which tests were skip-marked. Use <strong>Install and check</strong> to create a <code>.venv</code> inside
+  the project, install Playwright, and run the suite’s collection. The screen also gives the prompt to
+  continue refining the project in Claude Code.</p>
+  <div class="note">Generated tests still need a review against the live application — weak locators,
+  <code>IF</code>/loop and table steps, and hard waits are flagged with
+  <code># TODO(tosca-migration): …</code> comments.</div>
+
+  <!-- ===================================================================== -->
+  <h2 id="cli">Part B · The manual pipeline <a class="anchor" href="#cli">#</a></h2>
+  <p>Every script lives in <code>engine/scripts/</code> and runs with plain Python 3.10+. Run them in this
+  order; optional helpers are marked.</p>
+  <ol class="steps">
+    <li><strong>(optional) <a href="#inspect">inspect_export.py</a></strong> — if your export isn’t already
+      IR JSON, profile its structure first.</li>
+    <li><strong><a href="#exporter">ToscaIRExporter.exe</a></strong> — export a live workspace to
+      <code>tosca_ir.json</code> (Windows + Tosca only).</li>
+    <li><strong><a href="#repair">repair_ir.py</a></strong> — fix mechanical defects, drop/scope test cases.</li>
+    <li><strong><a href="#validate">validate_ir.py</a></strong> — confirm the IR is structurally sound.</li>
+    <li><strong>(optional) <a href="#merge">merge_datasheets.py</a></strong> — fold Excel/CSV TCD sheets into
+      the IR so templates become parametrized tests.</li>
+    <li><strong><a href="#scrub">scrub_pii.py</a></strong> — replace personal data, lift out secrets.</li>
+    <li><strong><a href="#generate">generate_framework.py</a></strong> — produce the Playwright + pytest project.</li>
+  </ol>
+  <p class="muted"><a href="#diagnose">diagnose_steps.py</a> is a debugging aid you can run at any point.</p>
+  <p class="muted">Convention below: <span class="req">bold red</span> = required; everything else is optional.
+  Positional arguments are shown without a leading <code>--</code>.</p>
+
+  <!-- ---- exporter ---- -->
+  <h3 id="exporter">ToscaIRExporter.exe <a class="anchor" href="#exporter">#</a></h3>
+  <p>A small, <strong>read-only</strong> C# console app that reads a Tosca workspace through TCAPI and writes
+  the IR JSON. Build it once with <code>dotnet build -c Release</code> inside
+  <code>engine/assets/ToscaIRExporter</code> (or let <code>build.ps1</code> / the app’s <em>Build exporter</em>
+  button do it).</p>
+  <table>
+    <tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code class="req">--workspace &lt;path&gt;</code></td><td>—</td><td>Path to the <code>.tws</code> workspace file. Required.</td></tr>
+    <tr><td><code>--user &lt;name&gt;</code></td><td><code>Admin</code></td><td>Workspace login user.</td></tr>
+    <tr><td><code>--password &lt;pw&gt;</code></td><td><code>""</code></td><td>Workspace password (empty by default).</td></tr>
+    <tr><td><code>--root "&lt;node path&gt;"</code></td><td>whole project</td><td>Limit the export to a Tosca node path, e.g. <code>/Project/TestCases/Regression</code>.</td></tr>
+    <tr><td><code>--out &lt;file&gt;</code></td><td><code>tosca_ir.json</code></td><td>Output IR file.</td></tr>
+    <tr><td><code>--all-modules</code></td><td>off</td><td>Export <em>every</em> module, including ones no step links to. Use when repair reports “no module has all N attribute names”.</td></tr>
+    <tr><td><code>--tosca-dir "&lt;folder&gt;"</code></td><td>auto</td><td>Folder containing <code>TCAPI.dll</code> if it isn’t found automatically (or set <code>COMMANDER_HOME</code>).</td></tr>
+    <tr><td><code>--dump-members &lt;TypeName&gt;</code></td><td>—</td><td>Diagnostic: list the members a Tosca type exposes (for adapting when fields export empty).</td></tr>
+  </table>
+  <pre><code>ToscaIRExporter.exe --workspace "C:\Tosca_Projects\Shop\Shop.tws" ^
+    --user Admin --password "" --root "/Project/TestCases/Regression" ^
+    --out tosca_ir.json</code></pre>
+  <div class="note">Multi-user (repository) workspaces: the exporter only reads, so no checkout is needed —
+  but run <strong>Update all</strong> in Commander first so the local cache is current.</div>
+
+  <!-- ---- inspect ---- -->
+  <h3 id="inspect">inspect_export.py <a class="anchor" href="#inspect">#</a></h3>
+  <p>Unpack and profile an export whose schema is unknown (<code>.tsu</code> subset, <code>.zip</code>, gzip’d
+  XML, plain XML or JSON) so an adapter to the IR can be written. Prints <strong>structure only</strong> —
+  element/type names, attribute keys, nesting paths and counts; text values are masked.</p>
+  <table>
+    <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code class="req">path</code></td><td>—</td><td>File or directory to inspect. Required (positional).</td></tr>
+    <tr><td><code>--unpack-to &lt;dir&gt;</code></td><td>—</td><td>Write the unpacked payloads here, for adapter development.</td></tr>
+    <tr><td><code>--samples &lt;n&gt;</code></td><td><code>2</code></td><td>How many example elements of each kind to show.</td></tr>
+  </table>
+  <pre><code>python inspect_export.py MySubset.tsu --unpack-to ./tosca_unpacked --samples 3</code></pre>
+
+  <!-- ---- repair ---- -->
+  <h3 id="repair">repair_ir.py <a class="anchor" href="#repair">#</a></h3>
+  <p>Fix common mechanical defects before validation, and shape which test cases survive. It expands
+  abbreviated action modes (<code>I</code> → <code>Input</code>), infers missing module links, and handles
+  TCD templates. Prints counts and names only.</p>
+  <table>
+    <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code class="req">ir</code></td><td>—</td><td>Input IR file (positional). Required.</td></tr>
+    <tr><td><code class="req">--out &lt;file&gt;</code></td><td>—</td><td>Repaired IR output file. Required.</td></tr>
+    <tr><td><code>--drop-templates</code></td><td>off</td><td>Remove TCD template test cases that have no usable data sheet (their instances carry the real values). Templates with a valid sheet are kept.</td></tr>
+    <tr><td><code>--link-sheet "Tmpl=Sheet"</code></td><td>—</td><td>Link a template to a data sheet instead of dropping it. Repeatable.</td></tr>
+    <tr><td><code>--manual-testcase NAME</code></td><td>—</td><td>Treat that test case’s module-less steps as Tosca manual steps. Repeatable.</td></tr>
+    <tr><td><code>--exclude-testcase NAME</code></td><td>—</td><td>Remove the test case with this exact name. Repeatable.</td></tr>
+    <tr><td><code>--exclude-path TEXT</code></td><td>—</td><td>Remove test cases whose folder path contains TEXT (case-insensitive). Repeatable.</td></tr>
+    <tr><td><code>--prune-modules</code></td><td>off</td><td>Drop modules and blocks that no remaining step references.</td></tr>
+    <tr><td><code>--list-paths</code></td><td>off</td><td>Print each folder path with its test-case count and module technologies, then exit (nothing is written).</td></tr>
+  </table>
+  <pre><code># See what's in the export before deciding what to keep
+python repair_ir.py tosca_ir.json --out /dev/null --list-paths
+
+# Repair, drop example folders and dead modules
+python repair_ir.py tosca_ir.json --out tosca_ir.repaired.json \
+    --drop-templates --prune-modules \
+    --exclude-path "TodoMVC Examples" \
+    --link-sheet "Create Automobile Quote=Automobile"</code></pre>
+
+  <!-- ---- validate ---- -->
+  <h3 id="validate">validate_ir.py <a class="anchor" href="#validate">#</a></h3>
+  <p>Structural and referential checks on an IR file before generation: counts, module technologies, and any
+  errors (unknown module/attribute/block references, missing data sheets). Values are never printed.</p>
+  <table>
+    <tr><th>Argument</th><th>Meaning</th></tr>
+    <tr><td><code class="req">path</code></td><td>IR file to validate (positional). Required.</td></tr>
+  </table>
+  <p><strong>Exit codes:</strong> <code>0</code> = OK (warnings are allowed), <code>1</code> = errors found.
+  Handy in CI:</p>
+  <pre><code>python validate_ir.py tosca_ir.repaired.json || echo "Fix the errors above before generating"</code></pre>
+
+  <!-- ---- scrub ---- -->
+  <h3 id="scrub">scrub_pii.py <a class="anchor" href="#scrub">#</a></h3>
+  <p>Replace likely personal data (data sheets, step values, config, block defaults) with deterministic
+  synthetic values <em>before</em> the IR is read into an LLM context or committed. Same input → same fake,
+  so cross-references between rows and verifications keep working. The report lists locations and categories
+  only, never original values.</p>
+  <table>
+    <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code class="req">ir</code></td><td>—</td><td>Input IR file (positional). Required.</td></tr>
+    <tr><td><code class="req">--out &lt;file&gt;</code></td><td>—</td><td>Scrubbed IR output file. Required.</td></tr>
+    <tr><td><code>--report &lt;file&gt;</code></td><td><code>pii_report.json</code></td><td>Where to write the findings report.</td></tr>
+    <tr><td><code>--extra-columns "A,B"</code></td><td><code>""</code></td><td>Extra column/attribute names to always treat as personal data.</td></tr>
+    <tr><td><code>--keep-columns "A,B"</code></td><td><code>""</code></td><td>Columns that look personal but should be left as-is (e.g. <code>Country</code>).</td></tr>
+  </table>
+  <p>Detects emails, phones, credit cards (Luhn), IBANs, US SSNs, IPv4, DOB-style dates, plus columns whose
+  <em>name</em> suggests PII (name, address, dob, ssn, passport, account, iban, phone, email, …). Passwords
+  and secrets are removed and must be supplied at runtime via <code>TOSCA_CP_&lt;NAME&gt;</code> env vars or
+  <code>config/local.json</code>.</p>
+  <pre><code>python scrub_pii.py tosca_ir.repaired.json --out tosca_ir.scrubbed.json \
+    --report pii_report.json \
+    --extra-columns "Customer,Policy No" --keep-columns "Country"</code></pre>
+
+  <!-- ---- merge ---- -->
+  <h3 id="merge">merge_datasheets.py <a class="anchor" href="#merge">#</a></h3>
+  <p>Add Tosca Test Case Design (TCD) sheets, exported to Excel/CSV, into the IR’s <code>dataSheets</code> so
+  template test cases become parametrized pytest tests. Prints only shapes (sheet, rows, columns), never
+  cell values.</p>
+  <table>
+    <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code class="req">ir</code></td><td>—</td><td>Input IR file (positional). Required.</td></tr>
+    <tr><td><code class="req">files …</code></td><td>—</td><td>One or more <code>.xlsx</code>/<code>.csv</code> sheets (positional, globs allowed). Required.</td></tr>
+    <tr><td><code class="req">--out &lt;file&gt;</code></td><td>—</td><td>Output IR file (may be the same path as the input). Required.</td></tr>
+    <tr><td><code>--orientation</code></td><td><code>auto</code></td><td><code>rows</code> = header row holds attribute names; <code>columns</code> = first column holds attribute names (typical Tosca TestSheet export); <code>auto</code> picks for you.</td></tr>
+    <tr><td><code>--sheet-name "Name"</code></td><td>file stem</td><td>Override the sheet name (single input only). Must match a template test case’s <code>dataSheet</code> value.</td></tr>
+  </table>
+  <pre><code>python merge_datasheets.py tosca_ir.json sheets/*.xlsx sheets/*.csv \
+    --out tosca_ir.json --orientation columns</code></pre>
+  <div class="note">Nested TCD attributes exported as <code>Parent.Child</code> stay flat — which is exactly
+  what <code>{XL[Parent.Child]}</code> references expect.</div>
+
+  <!-- ---- generate ---- -->
+  <h3 id="generate">generate_framework.py <a class="anchor" href="#generate">#</a></h3>
+  <p>The deterministic conversion: turns the (repaired, scrubbed) IR into a runnable Playwright + pytest
+  project — scaffolding, page objects, reusable flows, data-driven tests and a migration report. Anything it
+  can’t translate safely becomes a <code># TODO(tosca-migration): …</code> comment for a human or Claude
+  Code second pass.</p>
+  <table>
+    <tr><th>Argument</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code class="req">--ir &lt;file&gt;</code></td><td>—</td><td>Path to the IR JSON. Required.</td></tr>
+    <tr><td><code class="req">--out &lt;dir&gt;</code></td><td>—</td><td>Output project directory. Required.</td></tr>
+    <tr><td><code>--force</code></td><td>off</td><td>Overwrite an existing output directory.</td></tr>
+    <tr><td><code>--template &lt;dir&gt;</code></td><td>auto</td><td>Path to <code>assets/project_template</code> (auto-detected by default).</td></tr>
+  </table>
+  <pre><code>python generate_framework.py --ir tosca_ir.scrubbed.json --out ./playwright_project --force</code></pre>
+
+  <!-- ---- diagnose ---- -->
+  <h3 id="diagnose">diagnose_steps.py <a class="anchor" href="#diagnose">#</a></h3>
+  <p>Debugging aid: show the <em>structure</em> of steps in selected test cases (values masked — length and
+  dynamic-expression kinds only) to track down export problems.</p>
+  <table>
+    <tr><th>Form</th><th>Meaning</th></tr>
+    <tr><td><code>diagnose_steps.py IR "Test Case" [...]</code></td><td>Dump the step structure of one or more named test cases.</td></tr>
+    <tr><td><code>diagnose_steps.py IR --unresolved</code></td><td>Show every step that still has a missing module.</td></tr>
+  </table>
+  <pre><code>python diagnose_steps.py tosca_ir.json "Create Automobile Quote"
+python diagnose_steps.py tosca_ir.json --unresolved</code></pre>
+
+  <!-- ===================================================================== -->
+  <h2 id="end-to-end">End-to-end example (scripts only) <a class="anchor" href="#end-to-end">#</a></h2>
+  <p>A complete migration from a fresh export, with no app involved:</p>
+  <pre><code># 0. (Windows + Tosca) export the workspace
+ToscaIRExporter.exe --workspace "C:\Tosca\Shop\Shop.tws" --out tosca_ir.json
+
+# 1. See what's inside, then repair + scope it
+python repair_ir.py tosca_ir.json --out ir.repaired.json --list-paths
+python repair_ir.py tosca_ir.json --out ir.repaired.json \
+    --drop-templates --prune-modules --exclude-path "Examples"
+
+# 2. Validate (stop here on exit code 1)
+python validate_ir.py ir.repaired.json
+
+# 3. (optional) fold in Excel data sheets
+python merge_datasheets.py ir.repaired.json sheets/*.xlsx --out ir.repaired.json
+
+# 4. Protect personal data
+python scrub_pii.py ir.repaired.json --out ir.scrubbed.json --report pii_report.json
+
+# 5. Generate the project
+python generate_framework.py --ir ir.scrubbed.json --out ./playwright_project --force</code></pre>
+
+  <!-- ===================================================================== -->
+  <h2 id="run-project">Run the generated project <a class="anchor" href="#run-project">#</a></h2>
+  <pre><code>cd playwright_project
+py -3 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m playwright install
+.\.venv\Scripts\python -m pytest</code></pre>
+  <p>Supply any secrets the scrub step lifted out, either as environment variables
+  (<code>TOSCA_CP_&lt;NAME&gt;</code>) or in the git-ignored <code>config/local.json</code>. Settings resolve in
+  the order: environment → <code>config/local.json</code> → <code>config/config.json</code>.</p>
+  <div class="note">Open <code>migration_report</code> / <code>migration_manifest.json</code> in the project to
+  see per-test review work and locator reliability, and search for
+  <code># TODO(tosca-migration)</code> to find everything that needs a human eye against the live app.</div>
+
+  <!-- ===================================================================== -->
+  <h2 id="troubleshoot">Troubleshooting <a class="anchor" href="#troubleshoot">#</a></h2>
+  <table>
+    <tr><th>Symptom</th><th>What to do</th></tr>
+    <tr><td>Exporter: “Tosca Commander folder not found”</td><td>Pass <code>--tosca-dir "&lt;folder with TCAPI.dll&gt;"</code> or set <code>COMMANDER_HOME</code>.</td></tr>
+    <tr><td>Repair reports “no module has all N attribute names”</td><td>Re-export with <code>--all-modules</code> so modules no step links to are included.</td></tr>
+    <tr><td>Some IR fields come out empty</td><td>Run <code>ToscaIRExporter.exe --workspace … --dump-members &lt;TypeName&gt;</code> to see what your Tosca version exposes, then extend the matching <code>Get(...)</code> candidate list.</td></tr>
+    <tr><td>Templates produce no parametrized tests</td><td>Export the TCD sheets and fold them in with <a href="#merge">merge_datasheets.py</a>; make sure the sheet name matches the template’s <code>dataSheet</code>.</td></tr>
+    <tr><td><code>validate_ir.py</code> exits 1</td><td>Read the grouped errors it prints; most are unresolved module/attribute/block references — fix with <a href="#repair">repair_ir.py</a> options or a re-export.</td></tr>
+    <tr><td>Generate: “folder already has other files”</td><td>Choose an empty folder, or an earlier generated project, then add <code>--force</code> (app: tick “Replace the earlier project”).</td></tr>
+    <tr><td>Non-web tests (SAP, desktop, mainframe)</td><td>Not converted by design — they’re skip-marked or left out at the Scope step.</td></tr>
+  </table>
+
+  <footer>
+    <p>T2P Migrator — Tosca → Playwright migration tool. This guide reflects the scripts in
+    <code>engine/scripts/</code> and the exporter in <code>engine/assets/ToscaIRExporter/</code>.
+    See the repository <code>README.md</code> for build and packaging details.</p>
+  </footer>
+</main>
+</div>
+
+<script>
+  (function(){
+    var btn = document.getElementById('themeBtn');
+    function current(){
+      var set = document.documentElement.getAttribute('data-theme');
+      if(set) return set;
+      return window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+    }
+    btn.addEventListener('click', function(){
+      var next = current() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try{ localStorage.setItem('t2p-theme', next); }catch(e){}
+    });
+    try{
+      var saved = localStorage.getItem('t2p-theme');
+      if(saved) document.documentElement.setAttribute('data-theme', saved);
+    }catch(e){}
+  })();
+</script>
+</body>
+</html>

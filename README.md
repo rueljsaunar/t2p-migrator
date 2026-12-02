@@ -17,6 +17,10 @@ project. It is a guided front end for the conversion scripts of the `tosca-to-pl
 The app never shows test data values. Original exports stay in the work folder on your computer
 (`Documents\T2P Migrator\<project>\export`); only the generated project is meant for version control.
 
+> **Full walkthrough:** [`docs/tutorial.html`](docs/tutorial.html) is a complete user and scripting
+> guide — the six wizard steps and every command-line script with its options and examples. Open it in
+> any browser.
+
 ## Run from source
 
 ```powershell
