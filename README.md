@@ -71,3 +71,11 @@ engine/                conversion scripts, project template, exporter source, sa
 tools/drive.py         drives the whole flow without a display and saves screenshots
 t2p.spec, build.ps1    packaging
 ```
+
+## License
+
+Copyright © 2026 Ruel J. Saunar. All rights reserved.
+
+This is proprietary software. No license is granted to use, copy, modify, or
+distribute this code or its generated output without the author's written
+permission.
