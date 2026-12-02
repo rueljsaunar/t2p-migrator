@@ -1,0 +1,6 @@
+pytest>=8.0
+pytest-playwright>=0.5
+playwright>=1.45
+pytest-xdist>=3.5
+pytest-rerunfailures>=14.0
+python-dateutil>=2.9

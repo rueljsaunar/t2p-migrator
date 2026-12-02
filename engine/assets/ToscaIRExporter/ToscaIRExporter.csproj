@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build on a Windows machine with Tosca Commander installed.
+       Adjust ToscaDir if Tosca is installed elsewhere.
+       Tosca DLLs are deliberately NOT copied (Private=false): at runtime the exporter
+       loads them, and their many dependencies, from the Tosca install folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Must match Tosca Commander bitness: if Task Manager shows "TOSCA Commander (32 bit)", build with -p:PlatformTarget=x86. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <ToscaDir Condition="'$(ToscaDir)' == ''">$(COMMANDER_HOME)</ToscaDir>
+    <ToscaDir Condition="'$(ToscaDir)' == ''">C:\Program Files (x86)\TRICENTIS\Tosca Testsuite\ToscaCommander</ToscaDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="TCAPI"><HintPath>$(ToscaDir)\TCAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TCAPIObjects"><HintPath>$(ToscaDir)\TCAPIObjects.dll</HintPath><Private>false</Private></Reference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

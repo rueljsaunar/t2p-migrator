@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+test-results/
+playwright-report/
+.venv/
+config/local.json

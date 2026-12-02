@@ -1,0 +1,129 @@
+{
+  "irVersion": "1.0",
+  "project": "WebShop Regression",
+  "config": { "BaseUrl": "https://shop.example.test", "AdminPassword": "S3cr3t!", "Currency": "USD" },
+  "modules": [
+    {
+      "id": "M-OPENURL", "name": "OpenUrl", "technology": "Standard",
+      "attributes": [ { "id": "A-OPENURL-URL", "name": "Url", "properties": {} } ]
+    },
+    {
+      "id": "M-WAIT", "name": "TBox Wait", "technology": "Standard",
+      "attributes": [ { "id": "A-WAIT-MS", "name": "Duration", "properties": {} } ]
+    },
+    {
+      "id": "M-LOGIN", "name": "Login Page", "technology": "Html",
+      "properties": { "Title": "Sign in*", "Url": "*/login" },
+      "attributes": [
+        { "id": "A-USER", "name": "User Name", "controlType": "TextBox", "properties": { "Id": "username", "Tag": "INPUT" } },
+        { "id": "A-PASS", "name": "Password", "controlType": "TextBox", "properties": { "Name": "password", "Tag": "INPUT" } },
+        { "id": "A-REMEMBER", "name": "Remember me", "controlType": "CheckBox", "properties": { "Label": "Remember me" } },
+        { "id": "A-LOGIN", "name": "Sign In", "controlType": "Button", "properties": { "InnerText": "Sign in", "Tag": "BUTTON" } },
+        { "id": "A-ERR", "name": "Error Banner", "controlType": "Div", "properties": { "ClassName": "alert alert-danger", "Tag": "DIV" } }
+      ]
+    },
+    {
+      "id": "M-CATALOG", "name": "Catalog", "technology": "Html",
+      "attributes": [
+        { "id": "A-SEARCH", "name": "Search", "controlType": "TextBox", "properties": { "data-testid": "search-input" } },
+        { "id": "A-SORT", "name": "Sort By", "controlType": "ComboBox", "properties": { "Id": "sort" } },
+        { "id": "A-RESULTS", "name": "Results", "controlType": "Table", "properties": { "Id": "results" },
+          "children": [
+            { "id": "A-FIRST-PRICE", "name": "First Price", "controlType": "Cell", "properties": { "XPath": "//tr[1]/td[3]" } }
+          ]
+        },
+        { "id": "A-ADD", "name": "Add to cart", "controlType": "Button", "properties": { "InnerText": "Add to cart" } },
+        { "id": "A-COUNT", "name": "Cart Count", "controlType": "Span", "properties": { "Id": "cart-count-4471" } }
+      ]
+    },
+    {
+      "id": "M-SAP", "name": "SAP Order Entry VA01", "technology": "SAP",
+      "attributes": [ { "id": "A-SAP-ORDTYPE", "name": "Order Type", "controlType": "TextBox", "properties": { "Id": "ctxtVBAK-AUART" } } ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "B-LOGIN", "name": "Login As",
+      "parameters": [ { "name": "User", "default": "standard_user" }, { "name": "Password", "default": "" } ],
+      "steps": [
+        { "type": "module", "moduleId": "M-LOGIN", "name": "Login Page", "values": [
+          { "attributeId": "A-USER", "attributeName": "User Name", "actionMode": "Input", "value": "{PL[User]}" },
+          { "attributeId": "A-PASS", "attributeName": "Password", "actionMode": "Input", "value": "{PL[Password]}" },
+          { "attributeId": "A-REMEMBER", "attributeName": "Remember me", "actionMode": "Input", "value": "True" },
+          { "attributeId": "A-LOGIN", "attributeName": "Sign In", "actionMode": "Input", "value": "{CLICK}" }
+        ] }
+      ]
+    }
+  ],
+  "dataSheets": [
+    {
+      "name": "Product Search",
+      "columns": ["Term", "SortLabel", "ExpectedCount"],
+      "rows": [
+        { "_id": "laptop_price_asc", "Term": "laptop", "SortLabel": "Price: Low to High", "ExpectedCount": "1" },
+        { "_id": "mouse_name", "Term": "mouse", "SortLabel": "Name", "ExpectedCount": "1" }
+      ]
+    }
+  ],
+  "testcases": [
+    {
+      "id": "TC-001", "name": "Valid Login", "path": "Authentication/Login", "tags": ["smoke"],
+      "description": "User can sign in with valid credentials.",
+      "steps": [
+        { "type": "module", "moduleId": "M-OPENURL", "name": "Open shop", "values": [
+          { "attributeId": "A-OPENURL-URL", "attributeName": "Url", "actionMode": "Input", "value": "{CP[BaseUrl]}/login" } ] },
+        { "type": "block", "blockId": "B-LOGIN", "name": "Login As", "params": { "User": "standard_user", "Password": "{CP[AdminPassword]}" } },
+        { "type": "module", "moduleId": "M-CATALOG", "name": "Catalog", "values": [
+          { "attributeId": "A-SEARCH", "attributeName": "Search", "actionMode": "WaitOn", "value": "", "property": "Visible" } ] }
+      ]
+    },
+    {
+      "id": "TC-002", "name": "Invalid Login Shows Error", "path": "Authentication/Login", "tags": ["smoke", "negative"],
+      "steps": [
+        { "type": "module", "moduleId": "M-OPENURL", "name": "Open shop", "values": [
+          { "attributeId": "A-OPENURL-URL", "attributeName": "Url", "actionMode": "Input", "value": "{CP[BaseUrl]}/login" } ] },
+        { "type": "module", "moduleId": "M-LOGIN", "name": "Login Page", "values": [
+          { "attributeId": "A-USER", "attributeName": "User Name", "actionMode": "Input", "value": "jane.doe@corp-mail.com" },
+          { "attributeId": "A-PASS", "attributeName": "Password", "actionMode": "Input", "value": "wrong{ENTER}" },
+          { "attributeId": "A-ERR", "attributeName": "Error Banner", "actionMode": "Verify", "value": "*Invalid credentials*" }
+        ] }
+      ]
+    },
+    {
+      "id": "TC-003", "name": "Search And Sort", "path": "Catalog", "isTemplate": true, "dataSheet": "Product Search",
+      "steps": [
+        { "type": "module", "moduleId": "M-OPENURL", "name": "Open shop", "values": [
+          { "attributeId": "A-OPENURL-URL", "attributeName": "Url", "actionMode": "Input", "value": "{CP[BaseUrl]}" } ] },
+        { "type": "folder", "name": "Search", "steps": [
+          { "type": "module", "moduleId": "M-CATALOG", "name": "Catalog", "values": [
+            { "attributeId": "A-SEARCH", "attributeName": "Search", "actionMode": "Input", "value": "{XL[Term]}{ENTER}" },
+            { "attributeId": "A-SORT", "attributeName": "Sort By", "actionMode": "Select", "value": "{XL[SortLabel]}" },
+            { "attributeId": "A-FIRST-PRICE", "attributeName": "First Price", "actionMode": "Buffer", "value": "FirstPrice" },
+            { "attributeId": "A-FIRST-PRICE", "attributeName": "First Price", "actionMode": "Verify", "value": "0", "operator": ">" }
+          ] }
+        ] },
+        { "type": "module", "moduleId": "M-WAIT", "name": "Wait", "values": [
+          { "attributeId": "A-WAIT-MS", "attributeName": "Duration", "actionMode": "Input", "value": "2000" } ] },
+        { "type": "if", "name": "If cart empty", "condition": "Cart Count == 0",
+          "then": [ { "type": "module", "moduleId": "M-CATALOG", "name": "Catalog", "values": [
+            { "attributeId": "A-ADD", "attributeName": "Add to cart", "actionMode": "Input", "value": "{CLICK}" } ] } ] },
+        { "type": "module", "moduleId": "M-CATALOG", "name": "Catalog", "values": [
+          { "attributeId": "A-COUNT", "attributeName": "Cart Count", "actionMode": "Verify", "value": "{XL[ExpectedCount]}" } ] }
+      ],
+      "teardown": [
+        { "type": "module", "moduleId": "M-CATALOG", "name": "Clear search", "values": [
+          { "attributeId": "A-SEARCH", "attributeName": "Search", "actionMode": "Input", "value": "{DATE[TODAY][+1d][yyyy-MM-dd]}" } ] }
+      ]
+    },
+    {
+      "id": "TC-004", "name": "Create Sales Order in SAP", "path": "ERP",
+      "steps": [
+        { "type": "module", "moduleId": "M-SAP", "name": "VA01", "values": [
+          { "attributeId": "A-SAP-ORDTYPE", "attributeName": "Order Type", "actionMode": "Input", "value": "OR" } ] }
+      ]
+    }
+  ],
+  "executionLists": [
+    { "name": "Nightly Regression", "testcaseIds": ["TC-001", "TC-002", "TC-003"] }
+  ]
+}
